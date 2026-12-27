@@ -46,6 +46,8 @@ function load() {
 
 function save(items, index) {
   try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (JSON.stringify(saved?.items ?? []) !== JSON.stringify(destinations)) return false;
     localStorage.setItem(storageKey, JSON.stringify({ items, index }));
     destinations = items;
     selected = index;
@@ -77,7 +79,7 @@ target.onchange = () => {
   const index = Number(target.value);
   if (!save(destinations, index)) {
     selected = index;
-    say("切り替えましたが、保存できませんでした。");
+    say("保存できません。宛先の変更を確認して再読み込みしてください。");
   } else {
     say(destinations[index]?.email ? "メール下書きが使えます" : "コピーして貼り付けてね");
   }
@@ -112,7 +114,7 @@ entry.onchange = editEntry;
 
 function commit(items, index, feedback) {
   if (!save(items, index)) {
-    byId("error").textContent = "保存できません。ブラウザの保存設定をご確認ください。";
+    byId("error").textContent = "保存できません。別タブの変更や保存設定を確認し、再読み込みしてください。";
     return;
   }
   showEditor(false);
