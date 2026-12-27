@@ -113,3 +113,12 @@ test("a stale tab cannot overwrite a newly added destination", () => {
   assert.match(stale.status.textContent, /再読み込み/);
   assert.equal(openApp(storage).ui.target.options.length, 3);
 });
+
+test("reserved mailto punctuation in the local part is encoded", () => {
+  const { ui, page } = openApp();
+  add(ui, "Memo", "memo#?%@example.com");
+  ui.message.value = "ok";
+  ui.message.oninput();
+  ui.mail.onclick();
+  assert.equal(page.location.href, "mailto:memo%23%3F%25@example.com?body=ok");
+});

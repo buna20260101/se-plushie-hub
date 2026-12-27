@@ -23,7 +23,7 @@ function say(text) {
 function validDestination(item) {
   if (!item || typeof item.name !== "string" || !item.name.trim() ||
       item.name.length > nickname.maxLength || typeof item.email !== "string" ||
-      item.email.length > address.maxLength || /[\s?#%]/.test(item.email)) return false;
+      item.email.length > address.maxLength || /[\s]/.test(item.email)) return false;
   const field = document.createElement("input");
   field.type = "email";
   field.value = item.email;
