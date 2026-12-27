@@ -30,15 +30,23 @@ function validDestination(item) {
   return field.validity.valid;
 }
 
+function readSaved() {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (!saved) return { items: [], index: -1 };
+  if (!Array.isArray(saved.items) || !saved.items.every(validDestination)) {
+    throw new Error("Invalid destinations");
+  }
+  return saved;
+}
+
+function useSaved({ items, index }) {
+  destinations = items;
+  selected = Number.isInteger(index) && items[index] ? index : -1;
+}
+
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (!saved) return;
-    if (!Array.isArray(saved.items) || !saved.items.every(validDestination)) {
-      throw new Error("Invalid destinations");
-    }
-    destinations = saved.items;
-    if (Number.isInteger(saved.index) && destinations[saved.index]) selected = saved.index;
+    useSaved(readSaved());
   } catch {
     say("宛先を読み込めません。コピーは使えます。");
   }
@@ -46,14 +54,16 @@ function load() {
 
 function save(items, index) {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (JSON.stringify(saved?.items ?? []) !== JSON.stringify(destinations)) return false;
+    const saved = readSaved();
+    if (JSON.stringify(saved.items) !== JSON.stringify(destinations)) {
+      useSaved(saved);
+      return "changed";
+    }
     localStorage.setItem(storageKey, JSON.stringify({ items, index }));
-    destinations = items;
-    selected = index;
-    return true;
+    useSaved({ items, index });
+    return "saved";
   } catch {
-    return false;
+    return "unavailable";
   }
 }
 
@@ -77,9 +87,13 @@ function renderActions() {
 
 target.onchange = () => {
   const index = Number(target.value);
-  if (!save(destinations, index)) {
+  const result = save(destinations, index);
+  if (result === "changed") {
+    fillOptions(target, "コピーのみ");
+    say("宛先一覧を更新しました。選び直してください。");
+  } else if (result === "unavailable") {
     selected = index;
-    say("保存できません。宛先の変更を確認して再読み込みしてください。");
+    say("切り替えましたが、保存できませんでした。");
   } else {
     say(destinations[index]?.email ? "メール下書きが使えます" : "コピーして貼り付けてね");
   }
@@ -113,8 +127,16 @@ byId("settings").onclick = () => showEditor(editor.hidden);
 entry.onchange = editEntry;
 
 function commit(items, index, feedback) {
-  if (!save(items, index)) {
-    byId("error").textContent = "保存できません。別タブの変更や保存設定を確認し、再読み込みしてください。";
+  const result = save(items, index);
+  if (result === "changed") {
+    fillOptions(entry, "＋ 新しく追加");
+    entry.value = "-1";
+    byId("remove").hidden = true;
+    byId("error").textContent = "宛先一覧を更新しました。編集する宛先を選び直してください。";
+    return;
+  }
+  if (result === "unavailable") {
+    byId("error").textContent = "保存できません。ブラウザの保存設定をご確認ください。";
     return;
   }
   showEditor(false);

@@ -102,15 +102,19 @@ test("recognition appends once and denial preserves manual edits", () => {
   assert.equal(ui.action.textContent, "話す");
 });
 
-test("a stale tab cannot overwrite a newly added destination", () => {
+test("a stale tab refreshes destinations without losing the message", () => {
   const storage = new Map();
   const { ui } = openApp(storage);
   add(ui, "Muse", "muse@example.com");
   const stale = openApp(storage).ui;
   add(ui, "CUE", "cue@example.com");
+  stale.message.value = "編集中";
   stale.target.value = "-1";
   stale.target.onchange();
-  assert.match(stale.status.textContent, /再読み込み/);
+  assert.match(stale.status.textContent, /選び直し/);
+  assert.equal(stale.message.value, "編集中");
+  assert.equal(stale.target.options.at(-1).text, "CUE");
+  assert.equal(stale.target.value, "1");
   assert.equal(openApp(storage).ui.target.options.length, 3);
 });
 
