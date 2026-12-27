@@ -1,0 +1,93 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  background: radial-gradient(#eadcc5 1px, transparent 1.5px) 0 0 / 18px 18px #faf2e3;
+  color: #503b32;
+  font: 16px/1.5 "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+}
+main {
+  margin: auto;
+  width: min(100%, 390px);
+  background: #fffcf6;
+  border-radius: 32px;
+  padding: 20px 24px;
+  box-shadow: 0 12px 48px #6941231a;
+}
+header, h1, button, .greeting, .destination, .actions {
+  display: flex;
+  align-items: center;
+}
+header { justify-content: space-between; }
+h1 { margin: 0; font-size: 20px; letter-spacing: .04em; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-right: 6px; }
+h1 svg { width: 26px; height: 26px; }
+button, select, input, textarea {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  border: 1px solid #e4d8c7;
+  border-radius: 15px;
+  background: white;
+  min-height: 46px;
+  padding: 8px;
+}
+button, select { cursor: pointer; font-weight: bold; }
+button { justify-content: center; touch-action: manipulation; }
+button:active { transform: translateY(2px); }
+button:disabled { cursor: default; color: #827970; background: #f6f3ed; }
+#settings, #clear { width: auto; color: #705f51; background: none; border: none; font-size: 14px; min-height: 44px; }
+.greeting { justify-content: center; margin: 12px 0 18px; }
+.bear { width: 38%; height: auto; stroke: none; flex-shrink: 0; }
+#status {
+  position: relative;
+  border-radius: 20px;
+  padding: 14px;
+  margin: 0 0 0 6px;
+  background: #f8ebd5;
+  font-weight: bold;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#status::before { content: ""; position: absolute; left: -8px; top: 50%; border: 6px solid transparent; border-right: 8px solid #f8ebd5; border-left: none; }
+.destination { white-space: nowrap; font-size: 14px; font-weight: bold; }
+.destination select { margin-left: 12px; min-width: 0; font-size: 16px; }
+.primary {
+  background: #147566;
+  color: white;
+  border: none;
+  border-radius: 40px;
+  min-height: 60px;
+  margin: 16px 0;
+  box-shadow: 0 4px #0c5449;
+}
+.primary:active { box-shadow: 0 2px #0c5449; }
+#talk { min-height: 78px; font-size: 22px; }
+#talk.busy { background: #b94731; box-shadow: 0 4px #933925; }
+#talk svg { width: 28px; height: 28px; }
+#talk svg:first-child, #talk svg:last-child { color: #96d7bb; width: 36px; margin: 0 14px; }
+.note { position: relative; }
+textarea { display: block; resize: vertical; padding: 12px 48px 12px 12px; }
+#clear { position: absolute; bottom: 2px; right: 3px; }
+.actions { margin: 12px 0 8px; gap: 8px; }
+#copy:not(:disabled), #mail:not(:disabled) { background: #e2f3eb; color: #125f54; border-color: #c0dfd2; }
+form label { display: block; margin-top: 14px; font-weight: bold; font-size: 14px; }
+form input, form select { margin-top: 5px; font-size: 16px; }
+form p { font-size: 14px; }
+#error, #remove { color: #a03524; }
+@media (max-width: 400px) {
+  body { background: #fffcf6; }
+  main { border-radius: 0; box-shadow: none; padding: 8px 16px; }
+}
+@media (max-height: 620px) {
+  main { padding-top: 4px; padding-bottom: 6px; }
+  .greeting { margin: 2px 0 6px; }
+  .bear { width: 96px; }
+  #status { padding: 10px; font-size: 14px; }
+  #talk { min-height: 64px; margin: 10px 0 14px; }
+  .actions { margin: 8px 0; }
+  textarea { height: 80px; }
+  h2 { margin: 0; }
+}
